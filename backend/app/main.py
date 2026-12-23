@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pymongo import MongoClient, AsyncMongoClient
 from fastapi import FastAPI,APIRouter
-from app.routes import chats, auth, documents
+from app.routes import chats, auth, documents, loans
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.mongodb import MongoDBSaver
 from beanie import init_beanie
@@ -58,6 +58,7 @@ app.add_middleware(
 app.include_router(chats.router, prefix="/api",tags=["chats"])
 app.include_router(auth.router, prefix="/api",tags=["auth"])
 app.include_router(documents.router,prefix="/api")
+app.include_router(loans.router, prefix="/api", tags=["loans"])
 
 
 @app.get("/health")

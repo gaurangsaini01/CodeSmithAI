@@ -75,4 +75,15 @@ class UserDocument(TimestampedDocument):
         indexes = ["user_id", "chat_id", "status"]
 
 
-ModelsList = [Chat, Message, User, UserDocument]
+class Loan(TimestampedDocument):
+    id: UUID
+    user_id: PydanticObjectId
+    outstanding_amount: float
+    status: str = "active"
+
+    class Settings:
+        name = "loans"
+        indexes = ["user_id"]
+
+
+ModelsList = [Chat, Message, User, UserDocument, Loan]

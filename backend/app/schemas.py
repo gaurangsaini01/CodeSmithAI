@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 from pydantic import BaseModel, EmailStr
 
 class ChatResponse(BaseModel):
@@ -28,3 +29,15 @@ class SignupBody(BaseModel):
 class LoginBody(BaseModel):
     email: EmailStr
     password: str
+
+
+class ForeclosureInitBody(BaseModel):
+    loan_account_id: UUID
+
+
+class ForeclosureInitOut(BaseModel):
+    request_id: str
+    loan_account_id: str
+    outstanding_amount: float
+    foreclosure_fee: float
+    total_payable: float
