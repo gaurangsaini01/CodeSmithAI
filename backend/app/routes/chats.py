@@ -32,6 +32,48 @@ async def get_user_chats(user=Depends(verify_token)):
 
 
 @router.get(
+    "/get-chats/{chat_id}",
+    response_model=list[MessageOut],
+)
+async def get_chat_history_2(
+    chat_id: UUID = Path(...),
+    cursor: Optional[datetime] = Query(None),
+    user=Depends(verify_token),
+):
+    chat = await Chat.get(chat_id)
+    if chat is None:
+        # Fresh/unused conversation -> no messages yet (not an error).
+        return []
+    page_size = 10
+    messages = None
+    if cursor is None:
+        messages = (
+            await Message.find(Message.chat_id == chat_id)
+            .sort(-Message.created_at)
+            .limit(page_size)
+            .to_list()
+        )
+    else:
+        messages = (
+            await Message.find(Message.chat_id == chat_id, Message.created_at < cursor)
+            .sort(-Message.created_at)
+            .limit(page_size)
+            .to_list()
+        )
+    messages.reverse()
+
+    # Map internal docs -> clean API shape (role lowercased, `message` -> `content`).
+    return [
+        MessageOut(
+            id=str(message.id),
+            role=message.role.lower(),
+            content=message.message,
+            created_at=message.created_at,
+        )
+        for message in messages
+    ]
+
+@router.get(
     "/get-chat-history/{chat_id}",
     response_model=list[MessageOut],
 )
