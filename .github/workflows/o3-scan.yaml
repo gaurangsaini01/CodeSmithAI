@@ -1,0 +1,25 @@
+name: O3 code scan
+on:
+  push:
+    branches:
+      - o3-ci-scan-test
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: O3 scan
+        id: o3
+        uses: o3security/gate-image@main
+        with:
+          api_key: ${{ secrets.O3_API_KEY }}
+          repo_url: https://github.com/${{ github.repository }}.git
+          scan_types: SAST,SCA,SECRET
+      - name: Show result
+        if: always()
+        run: |
+          echo "job_id=${{ steps.o3.outputs.job_id }}"
+          echo "policy_status=${{ steps.o3.outputs.policy_status }}"
+          echo "denied_count=${{ steps.o3.outputs.denied_count }}"
